@@ -1,50 +1,58 @@
 import React, { useState } from "react";
-import SectionCard from "../components/SectionCard";
-import JsonViewer from "../components/JsonViewer";
-import NumberInput from "../components/NumberInput";
+import Panel from "../components/Panel";
+import ActionButton from "../components/ActionButton";
+import JsonBox from "../components/JsonBox";
+import StartupStateForm from "../components/StartupStateForm";
+import { defaultStartupState } from "../constants/startupState";
 import { apiFetch } from "../services/api";
-import { initialStartup } from "../data/initialStartup";
-import { styles } from "../styles/ui";
 
-export default function PredictionsPage({ setFeedback }) {
-  const [payload, setPayload] = useState(initialStartup);
-  const [ruleResult, setRuleResult] = useState(null);
-  const [aiResult, setAiResult] = useState(null);
-  const [hybridResult, setHybridResult] = useState(null);
+export default function PredictionsPage({ setMessage, setMessageType }) {
+  const [state, setState] = useState(defaultStartupState);
 
-  async function callPrediction(path, setter, label) {
+  const [rule, setRule] = useState(null);
+  const [ai, setAI] = useState(null);
+  const [hybrid, setHybrid] = useState(null);
+
+  async function run(path, setter) {
     try {
       const data = await apiFetch(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(state),
       });
+
       setter(data);
-      setFeedback(`${label} completed successfully.`);
-    } catch (err) {
-      setFeedback(err.message);
+      setMessage("Prediction successful");
+      setMessageType("success");
+    } catch (e) {
+      setMessage(e.message);
+      setMessageType("error");
     }
   }
 
   return (
-    <SectionCard title="Predictions" subtitle="Test rule-based, AI-based, and hybrid predictions using the form data.">
-      <div style={styles.grid3}>
-        {Object.keys(initialStartup).map((field) => (
-          <NumberInput key={field} label={field} value={payload[field]} onChange={(e) => setPayload({ ...payload, [field]: Number(e.target.value) })} />
-        ))}
-      </div>
+    <div className="page-stack">
+      <Panel title="Predictions">
+        <StartupStateForm state={state} setState={setState} />
 
-      <div style={styles.buttonRow}>
-        <button style={styles.primaryButton} onClick={() => callPrediction("/predict/rule-based", setRuleResult, "Rule-based prediction")}>Rule Based</button>
-        <button style={styles.secondaryButton} onClick={() => callPrediction("/predict/ai", setAiResult, "AI prediction")}>AI</button>
-        <button style={styles.secondaryButton} onClick={() => callPrediction("/predict/hybrid", setHybridResult, "Hybrid prediction")}>Hybrid</button>
-      </div>
+        <div className="button-row mt-24">
+          <ActionButton onClick={() => run("/predict/rule-based", setRule)}>
+            Rule Based
+          </ActionButton>
+          <ActionButton variant="secondary" onClick={() => run("/predict/ai", setAI)}>
+            AI
+          </ActionButton>
+          <ActionButton variant="secondary" onClick={() => run("/predict/hybrid", setHybrid)}>
+            Hybrid
+          </ActionButton>
+        </div>
+      </Panel>
 
-      <div style={{ ...styles.resultGrid, marginTop: 16 }}>
-        <JsonViewer title="Rule Based Result" data={ruleResult} />
-        <JsonViewer title="AI Result" data={aiResult} />
-        <JsonViewer title="Hybrid Result" data={hybridResult} />
+      <div className="response-grid-3">
+        <JsonBox title="Rule" data={rule} />
+        <JsonBox title="AI" data={ai} />
+        <JsonBox title="Hybrid" data={hybrid} />
       </div>
-    </SectionCard>
+    </div>
   );
 }

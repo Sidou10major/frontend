@@ -1,0 +1,48 @@
+.text-muted {
+  color: #64748b;
+}
+
+.text-strong {
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.text-success {
+  color: #0b6b4b;
+}
+
+.text-danger {
+  color: #e53935;
+}
+
+.center {
+  text-align: center;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.h-full {
+  height: 100%;
+}
+
+.border-top {
+  border-top: 1px solid #e2e8f0;
+}
+
+.border-bottom {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.rounded-xl {
+  border-radius: 16px;
+}
+
+.rounded-2xl {
+  border-radius: 20px;
+}
+
+.shadow-soft {
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+}

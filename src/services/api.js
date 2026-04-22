@@ -1,7 +1,19 @@
 export const API_BASE = "http://127.0.0.1:8000";
 
-export async function apiFetch(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, options);
+export async function apiFetch(path, options = {}, token = "") {
+  const headers = {
+    ...(options.headers || {}),
+  };
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+  });
+
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
@@ -9,11 +21,4 @@ export async function apiFetch(path, options = {}) {
   }
 
   return data;
-}
-
-export function authHeaders(token, extra = {}) {
-  return {
-    ...extra,
-    Authorization: `Bearer ${token}`,
-  };
 }
